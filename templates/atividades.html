@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Tarefas - AgroInteligente{% endblock %}
+
+{% block content %}
+<section class="page-heading mb-4">
+    <div>
+        <p class="eyebrow mb-1">Rotina no campo por safra</p>
+        <h1 class="mb-2">Tarefas agrícolas</h1>
+        <p class="text-muted mb-0">Registre plantio, aplicações, colheitas e outras tarefas de cada safra.</p>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="form-card">
+            <div class="form-card-header">
+                <h2 class="h4 mb-0">
+                    {% if atividade_edicao %}
+                        <i class="bi bi-pencil-square"></i> Editar tarefa
+                    {% else %}
+                        <i class="bi bi-plus-circle"></i> Nova tarefa
+                    {% endif %}
+                </h2>
+            </div>
+
+            {% if not safras %}
+                <div class="alert alert-warning">
+                    Cadastre uma safra antes de registrar tarefas.
+                    <a class="alert-link" href="{{ url_for('safras') }}">Ir para Safras</a>
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% if atividade_edicao %}{{ url_for('editar_atividade', atividade_id=atividade_edicao.id) }}{% else %}{{ url_for('atividades') }}{% endif %}">
+                <div class="mb-3">
+                    <label class="form-label" for="safra_id">Safra</label>
+                    <select class="form-select form-select-lg" id="safra_id" name="safra_id" required>
+                        <option value="">Selecione a safra</option>
+                        {% for safra in safras %}
+                            <option value="{{ safra.id }}" {% if (atividade_edicao and atividade_edicao.safra_id == safra.id) or (not atividade_edicao and safra_ativa_id == safra.id) %}selected{% endif %}>
+                                {{ safra.nome }} - {{ safra.cultura }} ({{ safra.ano }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="data">Data</label>
+                    <input class="form-control form-control-lg" type="date" id="data" name="data" value="{{ atividade_edicao.data if atividade_edicao else '' }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="tipo">Tipo de tarefa</label>
+                    <select class="form-select form-select-lg" id="tipo" name="tipo" required>
+                        <option value="">Selecione</option>
+                        {% for tipo in tipos %}
+                            <option value="{{ tipo }}" {% if atividade_edicao and atividade_edicao.tipo == tipo %}selected{% endif %}>{{ tipo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="descricao">Descrição</label>
+                    <textarea class="form-control" id="descricao" name="descricao" rows="5" placeholder="Ex.: aplicação de x agrotoxico 100ml para cada 100 litros">{{ atividade_edicao.descricao if atividade_edicao else '' }}</textarea>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button class="btn btn-agro btn-lg" type="submit" {% if not safras %}disabled{% endif %}>
+                        <i class="bi bi-check-circle"></i>
+                        {% if atividade_edicao %}Salvar alterações{% else %}Cadastrar tarefa{% endif %}
+                    </button>
+                    {% if atividade_edicao %}
+                        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('atividades') }}">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="list-panel">
+            <div class="list-panel-header">
+                <h2 class="h4 mb-0">Tarefas registradas</h2>
+            </div>
+
+            {% if atividades %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Safra</th>
+                                <th>Tipo</th>
+                                <th>Descrição</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for atividade in atividades %}
+                                <tr>
+                                    <td>{{ atividade.data|br_date }}</td>
+                                    <td class="fw-semibold">{{ atividade.safra_nome or 'Sem safra' }}</td>
+                                    <td><span class="soft-badge">{{ atividade.tipo }}</span></td>
+                                    <td>{{ atividade.descricao or '-' }}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('editar_atividade', atividade_id=atividade.id) }}" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form method="post" action="{{ url_for('excluir_atividade_route', atividade_id=atividade.id) }}" onsubmit="return confirm('Excluir esta tarefa?');">
+                                                <button class="btn btn-outline-danger btn-sm" type="submit" title="Excluir">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-calendar2-check"></i>
+                    <p class="mb-0">Nenhuma tarefa registrada ainda.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Gastos - AgroInteligente{% endblock %}
+
+{% block content %}
+<section class="page-heading mb-4">
+    <div>
+        <p class="eyebrow mb-1">Controle financeiro por safra</p>
+        <h1 class="mb-2">Gastos</h1>
+        <p class="text-muted mb-0">Cadastre os custos e vincule cada lançamento à safra correspondente.</p>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="form-card">
+            <div class="form-card-header">
+                <h2 class="h4 mb-0">
+                    {% if gasto_edicao %}
+                        <i class="bi bi-pencil-square"></i> Editar gasto
+                    {% else %}
+                        <i class="bi bi-plus-circle"></i> Novo gasto
+                    {% endif %}
+                </h2>
+            </div>
+
+            {% if not safras %}
+                <div class="alert alert-warning">
+                    Cadastre uma safra antes de registrar gastos.
+                    <a class="alert-link" href="{{ url_for('safras') }}">Ir para Safras</a>
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% if gasto_edicao %}{{ url_for('editar_gasto', gasto_id=gasto_edicao.id) }}{% else %}{{ url_for('gastos') }}{% endif %}">
+                <div class="mb-3">
+                    <label class="form-label" for="safra_id">Safra</label>
+                    <select class="form-select form-select-lg" id="safra_id" name="safra_id" required>
+                        <option value="">Selecione a safra</option>
+                        {% for safra in safras %}
+                            <option value="{{ safra.id }}" {% if (gasto_edicao and gasto_edicao.safra_id == safra.id) or (not gasto_edicao and safra_ativa_id == safra.id) %}selected{% endif %}>
+                                {{ safra.nome }} - {{ safra.cultura }} ({{ safra.ano }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="data">Data</label>
+                    <input class="form-control form-control-lg" type="date" id="data" name="data" value="{{ gasto_edicao.data if gasto_edicao else '' }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="categoria">Categoria</label>
+                    <select class="form-select form-select-lg" id="categoria" name="categoria" required>
+                        <option value="">Selecione</option>
+                        {% for categoria in categorias %}
+                            <option value="{{ categoria }}" {% if gasto_edicao and gasto_edicao.categoria == categoria %}selected{% endif %}>{{ categoria }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="valor">Valor</label>
+                    <input class="form-control form-control-lg" type="number" id="valor" name="valor" min="0" step="0.01" value="{{ '%.2f'|format(gasto_edicao.valor) if gasto_edicao else '' }}" placeholder="0,00" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="descricao">Descrição</label>
+                    <textarea class="form-control" id="descricao" name="descricao" rows="4" placeholder="Ex.: compra de x sacos de abudo 10 16 10">{{ gasto_edicao.descricao if gasto_edicao else '' }}</textarea>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button class="btn btn-agro btn-lg" type="submit" {% if not safras %}disabled{% endif %}>
+                        <i class="bi bi-check-circle"></i>
+                        {% if gasto_edicao %}Salvar alterações{% else %}Cadastrar gasto{% endif %}
+                    </button>
+                    {% if gasto_edicao %}
+                        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('gastos') }}">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="list-panel">
+            <div class="list-panel-header">
+                <h2 class="h4 mb-0">Gastos cadastrados</h2>
+            </div>
+
+            {% if gastos %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Safra</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Descrição</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for gasto in gastos %}
+                                <tr>
+                                    <td>{{ gasto.data|br_date }}</td>
+                                    <td class="fw-semibold">{{ gasto.safra_nome or 'Sem safra' }}</td>
+                                    <td><span class="soft-badge">{{ gasto.categoria }}</span></td>
+                                    <td class="fw-semibold">{{ gasto.valor|br_money }}</td>
+                                    <td>{{ gasto.descricao or '-' }}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('editar_gasto', gasto_id=gasto.id) }}" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form method="post" action="{{ url_for('excluir_gasto_route', gasto_id=gasto.id) }}" onsubmit="return confirm('Excluir este gasto?');">
+                                                <button class="btn btn-outline-danger btn-sm" type="submit" title="Excluir">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-cash-coin"></i>
+                    <p class="mb-0">Nenhum gasto cadastrado ainda.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

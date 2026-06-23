@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Safras - AgroInteligente{% endblock %}
+
+{% block content %}
+<section class="page-heading mb-4">
+    <div>
+        <p class="eyebrow mb-1">Produção por ciclo</p>
+        <h1 class="mb-2">Safras</h1>
+        <p class="text-muted mb-0">Cadastre cada safra e acompanhe seus resultados separadamente.</p>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="form-card">
+            <div class="form-card-header">
+                <h2 class="h4 mb-0">
+                    {% if safra_edicao %}
+                        <i class="bi bi-pencil-square"></i> Editar safra
+                    {% else %}
+                        <i class="bi bi-plus-circle"></i> Nova safra
+                    {% endif %}
+                </h2>
+            </div>
+
+            <form method="post" action="{% if safra_edicao %}{{ url_for('editar_safra', safra_id=safra_edicao.id) }}{% else %}{{ url_for('safras') }}{% endif %}">
+                <div class="mb-3">
+                    <label class="form-label" for="nome">Nome da safra</label>
+                    <input class="form-control form-control-lg" type="text" id="nome" name="nome" value="{{ safra_edicao.nome if safra_edicao else '' }}" placeholder="Ex.: Safra 2026" required>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-7">
+                        <label class="form-label" for="cultura">Cultura</label>
+                        <input class="form-control form-control-lg" type="text" id="cultura" name="cultura" value="{{ safra_edicao.cultura if safra_edicao else '' }}" placeholder="Ex.: Soja" required>
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label" for="ano">Ano</label>
+                        <input class="form-control form-control-lg" type="text" id="ano" name="ano" value="{{ safra_edicao.ano if safra_edicao else '' }}" placeholder="2026" maxlength="20" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="lucro_bruto_previsto">Lucro bruto previsto</label>
+                    <input class="form-control form-control-lg" type="number" id="lucro_bruto_previsto" name="lucro_bruto_previsto" min="0" step="0.01" value="{{ '%.2f'|format(safra_edicao.lucro_bruto_previsto) if safra_edicao else '' }}" placeholder="35000,00" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="observacao">Observação</label>
+                    <textarea class="form-control" id="observacao" name="observacao" rows="3" placeholder="Informações adicionais sobre esta safra">{{ safra_edicao.observacao if safra_edicao else '' }}</textarea>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button class="btn btn-agro btn-lg" type="submit">
+                        <i class="bi bi-check-circle"></i>
+                        {% if safra_edicao %}Salvar alterações{% else %}Cadastrar safra{% endif %}
+                    </button>
+                    {% if safra_edicao %}
+                        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('safras') }}">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="list-panel">
+            <div class="list-panel-header">
+                <h2 class="h4 mb-0">Safras cadastradas</h2>
+            </div>
+
+            {% if safras %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Safra</th>
+                                <th>Cultura / Ano</th>
+                                <th>Lucro bruto</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for safra in safras %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ safra.nome }}</div>
+                                        {% if safra.id == safra_ativa_id %}
+                                            <span class="soft-badge mt-1">Safra ativa</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ safra.cultura }}<br><span class="text-muted">{{ safra.ano }}</span></td>
+                                    <td class="fw-semibold">{{ safra.lucro_bruto_previsto|br_money }}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <form method="post" action="{{ url_for('selecionar_safra', safra_id=safra.id) }}">
+                                                <button class="btn btn-outline-agro btn-sm" type="submit" title="Selecionar no dashboard">
+                                                    <i class="bi bi-check2-circle"></i>
+                                                </button>
+                                            </form>
+                                            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('editar_safra', safra_id=safra.id) }}" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form method="post" action="{{ url_for('excluir_safra_route', safra_id=safra.id) }}" onsubmit="return confirm('Excluir esta safra e todos os gastos e tarefas vinculados?');">
+                                                <button class="btn btn-outline-danger btn-sm" type="submit" title="Excluir">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-flower2"></i>
+                    <p class="mb-0">Nenhuma safra cadastrada ainda.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

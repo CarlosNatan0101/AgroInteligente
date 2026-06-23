@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios - AgroInteligente{% endblock %}
+
+{% block content %}
+<section class="page-heading mb-4">
+    <div>
+        <p class="eyebrow mb-1">Resultados por ciclo</p>
+        <h1 class="mb-2">Relatórios</h1>
+        <p class="text-muted mb-0">Consulte o resumo financeiro e operacional de uma safra.</p>
+    </div>
+</section>
+
+{% if safras %}
+    <section class="action-panel mb-4">
+        <form class="row g-3 align-items-end" method="get" action="{{ url_for('relatorios') }}">
+            <div class="col-md-8 col-lg-6">
+                <label class="form-label" for="safra_id">Selecionar safra</label>
+                <select class="form-select form-select-lg" id="safra_id" name="safra_id">
+                    {% for safra in safras %}
+                        <option value="{{ safra.id }}" {% if safra_ativa and safra.id == safra_ativa.id %}selected{% endif %}>
+                            {{ safra.nome }} - {{ safra.cultura }} ({{ safra.ano }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-auto">
+                <button class="btn btn-agro btn-lg" type="submit">
+                    <i class="bi bi-search"></i> Exibir relatório
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="mb-4">
+        <p class="eyebrow mb-1">Safra selecionada</p>
+        <h2 class="h3 mb-0">{{ resumo.nome }} - {{ resumo.cultura }} ({{ resumo.ano }})</h2>
+    </section>
+
+    <section class="row g-3 g-lg-4 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="report-card">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>Lucro bruto previsto</span>
+                <strong>{{ resumo.lucro_bruto_previsto|br_money }}</strong>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="report-card">
+                <i class="bi bi-cash-coin"></i>
+                <span>Total de gastos</span>
+                <strong>{{ resumo.total_gastos|br_money }}</strong>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="report-card highlight">
+                <i class="bi bi-wallet2"></i>
+                <span>Lucro líquido estimado</span>
+                <strong>{{ resumo.lucro_liquido_estimado|br_money }}</strong>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="report-card">
+                <i class="bi bi-calendar2-check"></i>
+                <span>Tarefas registradas</span>
+                <strong>{{ resumo.total_atividades }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <section class="list-panel">
+                <div class="list-panel-header">
+                    <h2 class="h4 mb-0">Gastos da safra</h2>
+                </div>
+                {% if gastos %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Categoria</th>
+                                    <th>Descrição</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for gasto in gastos %}
+                                    <tr>
+                                        <td>{{ gasto.data|br_date }}</td>
+                                        <td><span class="soft-badge">{{ gasto.categoria }}</span></td>
+                                        <td>{{ gasto.descricao or '-' }}</td>
+                                        <td class="fw-semibold">{{ gasto.valor|br_money }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-cash-coin"></i>
+                        <p class="mb-0">Nenhum gasto registrado para esta safra.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+
+        <div class="col-12">
+            <section class="list-panel">
+                <div class="list-panel-header">
+                    <h2 class="h4 mb-0">Tarefas da safra</h2>
+                </div>
+                {% if atividades %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Tipo</th>
+                                    <th>Descrição</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for atividade in atividades %}
+                                    <tr>
+                                        <td>{{ atividade.data|br_date }}</td>
+                                        <td><span class="soft-badge">{{ atividade.tipo }}</span></td>
+                                        <td>{{ atividade.descricao or '-' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-calendar2-check"></i>
+                        <p class="mb-0">Nenhuma tarefa registrada para esta safra.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+{% else %}
+    <section class="action-panel empty-state">
+        <i class="bi bi-flower2"></i>
+        <div>
+            <h2 class="h4">Nenhuma safra cadastrada</h2>
+            <p class="text-muted">Cadastre uma safra para gerar o relatório.</p>
+            <a class="btn btn-agro" href="{{ url_for('safras') }}">
+                <i class="bi bi-plus-circle"></i> Cadastrar safra
+            </a>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

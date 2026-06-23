@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Início - AgroInteligente{% endblock %}
+
+{% block content %}
+<section class="page-heading mb-4">
+    <div>
+        <p class="eyebrow mb-1">Gestão por safra</p>
+        <h1 class="mb-2">Dashboard</h1>
+        <p class="text-muted mb-0">Acompanhe os principais números da safra selecionada.</p>
+    </div>
+</section>
+
+{% if safras %}
+    <section class="action-panel mb-4">
+        <form class="row g-3 align-items-end" method="get" action="{{ url_for('index') }}">
+            <div class="col-md-8 col-lg-6">
+                <label class="form-label" for="safra_id">Safra exibida no dashboard</label>
+                <select class="form-select form-select-lg" id="safra_id" name="safra_id" onchange="this.form.submit()">
+                    {% for safra in safras %}
+                        <option value="{{ safra.id }}" {% if safra_ativa and safra.id == safra_ativa.id %}selected{% endif %}>
+                            {{ safra.nome }} - {{ safra.cultura }} ({{ safra.ano }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </section>
+
+    <section class="mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <p class="eyebrow mb-1">Safra selecionada</p>
+                <h2 class="h3 mb-0">{{ resumo.nome }} - {{ resumo.cultura }}</h2>
+            </div>
+            <span class="soft-badge">{{ resumo.ano }}</span>
+        </div>
+    </section>
+
+    <section class="row g-3 g-lg-4 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a class="metric-card metric-green" href="{{ url_for('safras') }}" aria-label="Abrir cadastro de safras">
+                <div class="metric-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                <div>
+                    <span>Lucro bruto previsto</span>
+                    <strong>{{ resumo.lucro_bruto_previsto|br_money }}</strong>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a class="metric-card metric-gold" href="{{ url_for('gastos') }}" aria-label="Abrir gastos">
+                <div class="metric-icon"><i class="bi bi-cash-stack"></i></div>
+                <div>
+                    <span>Gastos cadastrados</span>
+                    <strong>{{ resumo.total_gastos|br_money }}</strong>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a class="metric-card metric-blue" href="{{ url_for('relatorios', safra_id=safra_ativa.id) }}" aria-label="Abrir relatório da safra">
+                <div class="metric-icon"><i class="bi bi-wallet2"></i></div>
+                <div>
+                    <span>Lucro líquido estimado</span>
+                    <strong>{{ resumo.lucro_liquido_estimado|br_money }}</strong>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a class="metric-card metric-brown" href="{{ url_for('atividades') }}" aria-label="Abrir tarefas">
+                <div class="metric-icon"><i class="bi bi-calendar2-check"></i></div>
+                <div>
+                    <span>Tarefas registradas</span>
+                    <strong>{{ resumo.total_atividades }}</strong>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="action-panel">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+                <h2 class="h4 mb-2">Ações rápidas</h2>
+                <p class="text-muted mb-0">Mantenha os custos e as tarefas desta safra sempre atualizados.</p>
+            </div>
+            <div class="col-lg-7">
+                <div class="quick-actions">
+                    <a class="btn btn-agro btn-lg" href="{{ url_for('gastos') }}">
+                        <i class="bi bi-plus-circle"></i> Novo gasto
+                    </a>
+                    <a class="btn btn-outline-agro btn-lg" href="{{ url_for('atividades') }}">
+                        <i class="bi bi-calendar-plus"></i> Nova tarefa
+                    </a>
+                    <a class="btn btn-outline-agro btn-lg" href="{{ url_for('relatorios', safra_id=safra_ativa.id) }}">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Ver relatório
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% else %}
+    <section class="action-panel empty-state">
+        <i class="bi bi-flower2"></i>
+        <div>
+            <h2 class="h4">Cadastre a primeira safra</h2>
+            <p class="text-muted">O resumo financeiro aparecerá aqui após o cadastro.</p>
+            <a class="btn btn-agro" href="{{ url_for('safras') }}">
+                <i class="bi bi-plus-circle"></i> Cadastrar safra
+            </a>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}
